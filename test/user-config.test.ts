@@ -29,6 +29,11 @@ const validConfig = {
           enabled: true
         },
         {
+          title: "Retired Reddit feed",
+          url: "https://www.reddit.com/r/ClaudeAI.rss",
+          enabled: true
+        },
+        {
           title: "Disabled",
           url: "https://example.com/disabled.xml",
           enabled: false

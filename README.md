@@ -145,13 +145,7 @@ Example prompts:
 
 Add feeds to `collectors.rss.feeds` in `briefed.config.json` — each entry needs `title`, `url`, and `"enabled": true`. RSS works out of the box with no extra credentials.
 
-**Reddit RSS** requires credentials to avoid rate limits. Get them from an authenticated Reddit RSS URL (`https://www.reddit.com/prefs/feeds`):
-
-```
-https://www.reddit.com/r/example.rss?user=<user>&feed=<feed>
-```
-
-Add to `.env`: `REDDIT_RSS_USER=...` and `REDDIT_RSS_FEED=...`
+Reddit retired its native RSS feeds in November 2026. See the [collector history](docs/HowItWorks.md#direct-rssatom) for the seven removed channels.
 
 ### Gmail newsletters
 

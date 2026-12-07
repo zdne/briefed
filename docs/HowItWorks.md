@@ -21,15 +21,13 @@ Feedbin API ───────┘  (optional)               │
 
 ### Direct RSS/Atom
 
-`npm run cli -- sync-rss` polls feeds from `collectors.rss.feeds` in `briefed.config.json`. Feeds are fetched sequentially with a configurable inter-feed delay. Reddit feeds use the longer `RSS_REDDIT_FETCH_DELAY_MS` delay (default 10s).
+`npm run cli -- sync-rss` polls feeds from `collectors.rss.feeds` in `briefed.config.json`. Feeds are fetched sequentially with a configurable inter-feed delay.
 
 The collector uses feed-provided content only — it does not fetch original article pages. It processes at most `RSS_MAX_ITEMS_PER_FEED` newest matching items per feed per run. For an initial sync of a large feed archive, use `--hours 48` to avoid importing everything at once.
 
-HTTP 429 is a soft per-feed failure: Briefed records a retry-after, skips that feed while the retry window is active, and continues with remaining feeds. Reddit 429s also set a shared `rss:domain:reddit.com:state` retry window so consecutive subreddit feeds aren't hammered in the same run.
+HTTP 429 is a soft per-feed failure: Briefed records a retry-after, skips that feed while the retry window is active, and continues with remaining feeds.
 
-**Reddit RSS credentials** are strongly recommended. Without `REDDIT_RSS_USER` and `REDDIT_RSS_FEED`, Reddit RSS frequently hits rate limits. Get them from an authenticated Reddit RSS URL at `https://www.reddit.com/prefs/feeds`. Briefed appends them only to outbound Reddit RSS requests — they are not stored in source keys, canonical URLs, or logs.
-
-When `REDDIT_RSS_DEBUG=true`, logs include redacted request URLs, request headers, cookie names, response status, content-type, `retry-after`, and `x-ratelimit-*` headers. To clear a stale Reddit domain retry, delete the `sync_state` row for `rss:domain:reddit.com:state`.
+**Retired Reddit feeds.** Briefed skips Reddit-hosted URLs when loading the polling list. Reddit ended native RSS support on November 13, 2026. Beginning November 18, all seven configured subreddit feeds returned HTTP 404. The removed channels were r/ClaudeAI, r/AI_Agents, r/mcp, r/openclaw, r/hermesagent, r/LocalLLaMA, and r/LLMDevs. Other sources can still surface individual Reddit posts. [Reddit’s retirement notice](https://support.reddithelp.com/hc/en-us/articles/55472297340308-Changelog-November-10-2026) · [First affected run](https://github.com/zdne/briefed/actions/runs/44305442292)
 
 RSS feed state is stored in `sync_state` under `rss:feed:<feed_hash>:state` as JSON, including recent item IDs, newest published timestamp, last success, last error, retry-after, and overflow count.
 

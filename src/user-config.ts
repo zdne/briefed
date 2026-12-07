@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
 import { config } from "./config.js";
+import { isRedditUrl } from "./reddit-rss.js";
 import { normalizeSourceUrl } from "./source-utils.js";
 
 const nullableString = z.preprocess((value) => {
@@ -111,7 +112,7 @@ export function enabledRssFeeds(userConfig: UserConfig): UserRssFeedConfig[] {
   const feeds: UserRssFeedConfig[] = [];
 
   for (const feed of userConfig.collectors.rss.feeds) {
-    if (!feed.enabled) continue;
+    if (!feed.enabled || isRedditUrl(feed.url)) continue;
     const normalizedUrl = normalizeSourceUrl(feed.url);
     if (seen.has(normalizedUrl)) continue;
     seen.add(normalizedUrl);
