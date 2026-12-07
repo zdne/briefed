@@ -77,11 +77,6 @@ jobs:
         if: ${{ !inputs.skip_sync }}
         run: npx tsx src/cli.ts digest --friendly
 
-      # briefed only ever produces the post's Markdown + front matter; all
-      # rendering (Eleventy, templates, CSS) happens in paidbyagent-site's
-      # Cloudflare Pages build, triggered by the push below. See docs/HowItWorks.md's
-      # "Publishing to paidbyagent.com" section for the content-contract
-      # details between the two repos.
       - name: Checkout site repo
         if: ${{ !inputs.skip_sync }}
         uses: actions/checkout@v4
@@ -96,12 +91,16 @@ jobs:
         env:
           SITE_POSTS_DIR: site-repo/site/posts
 
+      - name: Export weekly topic counts
+        if: ${{ !inputs.skip_sync }}
+        run: node .github/scripts/weekly-topic-share.mjs site-repo/data/weekly-topic-share.json
+
       - name: Publish post to site repo
         if: ${{ !inputs.skip_sync }}
         run: |
           cd site-repo
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add site/posts
+          git add site/posts data/weekly-topic-share.json
           git diff --cached --quiet || git commit -m "Add briefing for $(date -u +%Y-%m-%d)"
           git push
